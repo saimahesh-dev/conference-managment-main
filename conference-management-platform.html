@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Conference Management Platform</title>
+    <style>
+        :root {
+            --bg: #eef1f6;
+            --surface: #fff;
+            --ink: #14213d;
+            --muted: #5b6578;
+            --line: #d5dbe6;
+            --accent: #0b6e6e;
+            --accent-ink: #fff;
+            --warn: #b4411f;
+            --tint: #d9eeee;
+            --box-sizing: border-box;
+            box-sizing: border-box;
+            padding-top: env(safe-area-inset-top, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0px)
+        }
+
+        @media (prefers-color-scheme:dark) {
+            :root:not([data-theme="light"]) {
+                --bg: #0f1624;
+                --surface: #182136;
+                --ink: #e8ecf5;
+                --muted: #9aa5bb;
+                --line: #2b3750;
+                --accent: #4fc3bd;
+                --accent-ink: #06201f;
+                --warn: #ff9b78;
+                --tint: #17394a
+            }
+        }
+
+        :root[data-theme="dark"] {
+            --bg: #0f1624;
+            --surface: #182136;
+            --ink: #e8ecf5;
+            --muted: #9aa5bb;
+            --line: #2b3750;
+            --accent: #4fc3bd;
+            --accent-ink: #06201f;
+            --warn: #ff9b78;
+            --tint: #17394a
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: inherit
+        }
+
+        html {
+            scroll-padding-top: env(safe-area-inset-top, 0px)
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 15px/1.5 "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif
+        }
+
+        header {
+            padding: 20px 20px 0;
+            max-width: 1100px;
+            margin: auto
+        }
+
+        h1 {
+            font-size: clamp(26px, 5vw, 40px);
+            line-height: 1.1;
+            margin: 0 0 4px;
+            letter-spacing: -.02em;
+            font-weight: 700
+        }
+
+        .sub {
+            color: var(--muted);
+            margin: 0 0 16px
+        }
+
+        nav {
+            display: flex;
+            gap: 4px;
+            overflow-x: auto;
+            border-bottom: 1px solid var(--line);
+            max-width: 1100px;
+            margin: auto;
+            padding: 0 20px
+        }
+
+        nav button {
+            background: none;
+            border: 0;
+            border-bottom: 3px solid transparent;
+            padding: 10px 12px;
+            font: inherit;
+            color: var(--muted);
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        nav button[aria-current=true] {
+            color: var(--ink);
+            border-color: var(--accent);
+            font-weight: 600
+        }
+
+        main {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        select:focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px
+        }
+
+        h2 {
+            font-size: 18px;
+            margin: 0 0 10px
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: end
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            font-size: 13px;
+            color: var(--muted);
+            gap: 3px;
+            flex: 1 1 140px
+        }
+
+        input,
+        select {
+            font: inherit;
+            padding: 8px 10px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--ink);
+            width: 100%
+        }
+
+        .btn {
+            font: inherit;
+            background: var(--accent);
+            color: var(--accent-ink);
+            border: 0;
+            border-radius: 6px;
+            padding: 9px 14px;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        .btn.alt {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--line)
+        }
+
+        .btn.sm {
+            padding: 4px 9px;
+            font-size: 13px
+        }
+
+        .err {
+            color: var(--warn);
+            font-weight: 600;
+            margin: 8px 0 0
+        }
+
+        .ok {
+            color: var(--accent);
+            font-weight: 600
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 8px 6px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: top
+        }
+
+        th {
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 600
+        }
+
+        .wrap {
+            overflow-x: auto
+        }
+
+        .grid {
+            display: grid;
+            min-width: 640px;
+            position: relative
+        }
+
+        .hd {
+            padding: 8px;
+            font-weight: 700;
+            border-bottom: 2px solid var(--ink);
+            background: var(--surface)
+        }
+
+        .hd small {
+            display: block;
+            font-weight: 400;
+            color: var(--muted)
+        }
+
+        .col {
+            position: relative;
+            border-left: 1px solid var(--line);
+            background: repeating-linear-gradient(var(--surface) 0 55px, var(--line) 55px 56px)
+        }
+
+        .hrs div {
+            height: 56px;
+            font-size: 12px;
+            color: var(--muted);
+            padding: 2px 6px 0 0;
+            text-align: right
+        }
+
+        .blk {
+            position: absolute;
+            left: 3px;
+            right: 3px;
+            background: var(--tint);
+            border: 1px solid var(--accent);
+            border-left-width: 5px;
+            border-radius: 6px;
+            padding: 4px 6px;
+            font-size: 12.5px;
+            line-height: 1.3;
+            overflow: hidden;
+            cursor: pointer;
+            text-align: left;
+            color: var(--ink);
+            font-family: inherit
+        }
+
+        .blk.sel {
+            background: var(--accent);
+            color: var(--accent-ink)
+        }
+
+        .blk.mine {
+            border-color: var(--ink);
+            box-shadow: inset 0 0 0 1px var(--ink)
+        }
+
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            align-items: center
+        }
+
+        .pill {
+            padding: 5px 12px;
+            border-radius: 99px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            color: var(--ink);
+            cursor: pointer;
+            font: inherit
+        }
+
+        .pill[aria-pressed=true] {
+            background: var(--ink);
+            color: var(--bg)
+        }
+
+        .upd {
+            border-left: 4px solid var(--accent);
+            padding: 4px 12px;
+            margin-bottom: 12px
+        }
+
+        .upd time {
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .meta {
+            color: var(--muted);
+            font-size: 13px
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-start;
+            justify-content: space-between
+        }
+
+        .hero {
+            flex: 1 1 320px
+        }
+
+        .eyebrow {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: var(--accent);
+            margin-bottom: 6px
+        }
+
+        #theme {
+            font: inherit;
+            background: var(--surface);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 99px;
+            padding: 6px 14px;
+            cursor: pointer
+        }
+
+        #stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 4px 20px 16px
+        }
+
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            padding: 10px 14px
+        }
+
+        .stat b {
+            display: block;
+            font-size: 26px;
+            line-height: 1.1;
+            color: var(--accent)
+        }
+
+        .stat span {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        .toolbar {
+            margin-bottom: 10px
+        }
+
+        .bar {
+            display: inline-block;
+            width: 60px;
+            height: 6px;
+            border-radius: 99px;
+            background: var(--line);
+            vertical-align: middle;
+            margin-left: 6px;
+            overflow: hidden
+        }
+
+        .bar i {
+            display: block;
+            height: 100%;
+            background: var(--accent)
+        }
+
+        .bar.full i {
+            background: var(--warn)
+        }
+
+        .card {
+            box-shadow: 0 1px 2px rgba(20, 33, 61, .06)
+        }
+
+        tr:hover td {
+            background: color-mix(in srgb, var(--tint) 35%, transparent)
+        }
+
+        .bar.w {
+            display: block;
+            width: 100%;
+            height: 10px;
+            margin: 4px 0 0
+        }
+
+        textarea {
+            width: 100%;
+            font: 12px/1.4 ui-monospace, Consolas, monospace;
+            padding: 8px;
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--ink)
+        }
+
+        details {
+            border-top: 1px solid var(--line);
+            padding: 8px 0
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        details p {
+            margin: 6px 0 2px;
+            color: var(--muted)
+        }
+
+        code {
+            background: var(--tint);
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 13px
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="hero"><span class="eyebrow">Conference hub</span>
+            <h1>Conference Management Platform</h1>
+            <p class="sub">Plan sessions, rooms and speakers. Attendees register and build a personal agenda.</p>
+        </div>
+        <button id="theme" type="button" aria-label="Toggle light or dark theme">Theme</button>
+    </header>
+    <div id="stats"></div>
+    <nav id="nav"></nav>
+    <main id="app"></main>
+    <script>
+        (function () {
+            var KEY = "confplatform.v1";
+            var seed = {
+                speakers: [{id: "sp1", name: "Dr. Anita Rao", org: "IIT Delhi"}, {id: "sp2", name: "Marcus Lee", org: "Northwind Labs"}, {id: "sp3", name: "Sofia Duarte", org: "OpenHealth"}],
+                rooms: [{id: "r1", name: "Main Hall", cap: 120}, {id: "r2", name: "Workshop Room", cap: 30}, {id: "r3", name: "Seminar Room", cap: 50}],
+                sessions: [
+                    {id: "s1", title: "Opening Keynote", speakerId: "sp1", roomId: "r1", day: 1, start: "09:30", end: "10:30", capacity: 120},
+                    {id: "s2", title: "Building Reliable APIs", speakerId: "sp2", roomId: "r2", day: 1, start: "11:00", end: "12:30", capacity: 30},
+                    {id: "s3", title: "Data Privacy in Healthcare", speakerId: "sp3", roomId: "r3", day: 1, start: "11:00", end: "12:00", capacity: 50},
+                    {id: "s4", title: "Panel: Future of Research Tools", speakerId: "sp1", roomId: "r1", day: 2, start: "10:00", end: "11:30", capacity: 120}],
+                attendees: [{id: "a1", name: "Demo Attendee", email: "demo@example.com", agenda: ["s1"]}],
+                updates: [{id: "u1", text: "Welcome! Registration for all sessions is open.", at: Date.now()}],
+                me: "a1"
+            };
+            var S;
+            try {S = JSON.parse(localStorage.getItem(KEY) || "null")} catch (e) {S = null}
+            if (!S || !S.sessions) S = JSON.parse(JSON.stringify(seed));
+            if (!S.ratings) S.ratings = [];
+            function save() {try {localStorage.setItem(KEY, JSON.stringify(S))} catch (e) { } }
+            var view = "schedule", day = 1, selId = null, editId = null, msg = "", msgOk = false;
+            function uid(p) {return p + Math.random().toString(36).slice(2, 8)}
+            function esc(t) {return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]})}
+            function mins(t) {var p = t.split(":"); return +p[0] * 60 + +p[1]}
+            function by(list, id) {return list.filter(function (x) {return x.id === id})[0]}
+            function sp(id) {return by(S.speakers, id) || {name: "Unassigned", org: ""}}
+            function rm(id) {return by(S.rooms, id) || {name: "Unknown room", cap: 0}}
+            function me() {return by(S.attendees, S.me)}
+            function taken(s) {return S.attendees.filter(function (a) {return a.agenda.indexOf(s.id) > -1}).length}
+            function limit(s) {return Math.min(s.capacity, rm(s.roomId).cap)}
+            function overlap(a, b) {return a.day === b.day && mins(a.start) < mins(b.end) && mins(b.start) < mins(a.end)}
+            function clashes(s, ignore) {
+                var out = [];
+                S.sessions.forEach(function (o) {
+                    if (o.id === ignore || !overlap(s, o)) return;
+                    if (o.roomId === s.roomId) out.push("Room clash: " + rm(o.roomId).name + " is already used by “" + o.title + "” (" + o.start + "–" + o.end + ").");
+                    if (o.speakerId === s.speakerId) out.push("Speaker clash: " + sp(o.speakerId).name + " is already speaking in “" + o.title + "”.");
+                });
+                return out;
+            }
+            function addUpdate(t) {S.updates.unshift({id: uid("u"), text: t, at: Date.now()})}
+            function fmt(ts) {return new Date(ts).toLocaleString([], {dateStyle: "medium", timeStyle: "short"})}
+            var q = "";
+            function match(s) {var t = q.trim().toLowerCase(); if (!t) return true; return (s.title + " " + sp(s.speakerId).name + " " + rm(s.roomId).name).toLowerCase().indexOf(t) > -1}
+            function stats() {
+                var regs = S.attendees.reduce(function (n, a) {return n + a.agenda.length}, 0);
+                var items = [[S.sessions.length, "Sessions"], [S.speakers.length, "Speakers"], [S.rooms.length, "Rooms"], [S.attendees.length, "Attendees"], [regs, "Registrations"]];
+                document.getElementById("stats").innerHTML = items.map(function (i) {return '<div class="stat"><b>' + i[0] + '</b><span>' + i[1] + '</span></div>'}).join("");
+            }
+
+            /* Average rating of a session, or null if nobody rated it yet */
+            function avg(s) {var r = S.ratings.filter(function (x) {return x.sid === s.id}); return r.length ? {v: (r.reduce(function (n, x) {return n + x.v}, 0) / r.length).toFixed(1), n: r.length} : null}
+            /* Counts pairs of sessions that overlap in time AND share a room or a speaker */
+            function conflicts() {var n = 0, i, j, a, b; for (i = 0; i < S.sessions.length; i++)for (j = i + 1; j < S.sessions.length; j++) {a = S.sessions[i]; b = S.sessions[j]; if (overlap(a, b) && (a.roomId === b.roomId || a.speakerId === b.speakerId)) n++} return n}
+            var armReset = false;
+            function dashView() {
+                var c = conflicts(), h = '<div class="card"><h2>Schedule health</h2><p class="' + (c ? 'err' : 'ok') + '">' + (c ? c + ' clash(es) found in the schedule.' : 'No room or speaker clashes. The schedule is valid.') + '</p></div><div class="card"><h2>Room utilisation</h2>';
+                S.rooms.forEach(function (r) {
+                    var ss = S.sessions.filter(function (s) {return s.roomId === r.id}), f = 0, t = 0; ss.forEach(function (s) {f += taken(s); t += limit(s)}); var p = t ? Math.round(f / t * 100) : 0;
+                    h += '<div style="margin-bottom:10px"><b>' + esc(r.name) + '</b> <span class="meta">' + f + '/' + t + ' seats booked (' + p + '%), ' + ss.length + ' session(s)</span><span class="bar w"><i style="width:' + p + '%"></i></span></div>'
+                });
+                h += '</div><div class="card"><h2>Most popular sessions</h2><div class="wrap"><table><tr><th>Session</th><th>Booked</th><th>Rating</th></tr>';
+                S.sessions.slice().sort(function (a, b) {return taken(b) - taken(a)}).slice(0, 5).forEach(function (s) {var v = avg(s); h += '<tr><td>' + esc(s.title) + '</td><td>' + taken(s) + '/' + limit(s) + '</td><td>' + (v ? '★ ' + v.v + ' (' + v.n + ')' : '–') + '</td></tr>'});
+                h += '</table></div></div><div class="card"><h2>Data backup and reset</h2><p class="meta">Everything is stored in this browser (localStorage). Copy the JSON below as a backup.</p><textarea readonly rows="5" aria-label="Backup data">' + esc(JSON.stringify(S)) + '</textarea><p><button class="btn alt" data-act="reset">' + (armReset ? 'Click again to confirm reset' : 'Reset demo data') + '</button></p>' + (msg && view === "dashboard" ? '<p class="ok" role="status">' + esc(msg) + '</p>' : '') + '</div>';
+                return h
+            }
+            var QA = [
+                ["What is this project?", "A single-page web app that manages a two-day conference: speakers, rooms, sessions, attendee registration, personal agendas, ratings and announcements. It uses only HTML, CSS and JavaScript, with no framework and no server."],
+                ["How is data stored?", "As one JavaScript object <code>S</code> with arrays of objects (speakers, rooms, sessions, attendees, updates, ratings). It is saved as JSON text in <code>localStorage</code> after every change and loaded when the page opens. Limits: about 5 MB, per browser, not secure, not shared between users."],
+                ["How are the tables related?", "Through ids, like foreign keys in a database. A session stores <code>speakerId</code> and <code>roomId</code>; an attendee stores a list of session ids in <code>agenda</code>. Helper functions such as <code>by()</code>, <code>sp()</code> and <code>rm()</code> look records up by id."],
+                ["How does clash detection work?", "Two sessions overlap if they are on the same day and <code>startA &lt; endB &amp;&amp; startB &lt; endA</code>. A new or edited session is rejected if an overlapping session uses the same room or the same speaker. An attendee also cannot register for two overlapping sessions."],
+                ["Why convert times to minutes?", "Text like 09:30 is awkward to compare. <code>mins()</code> turns it into 9×60+30 = 570, so times can be compared and subtracted as plain numbers, and also used to position blocks on the timetable."],
+                ["How are seat limits enforced?", "The real limit is <code>min(session capacity, room capacity)</code>, so a session can never be larger than its room. Registration is blocked when the booked count reaches the limit."],
+                ["What is referential integrity here?", "A speaker or room cannot be deleted while a session uses it, otherwise sessions would point to something that no longer exists. Deleting a session also removes it from every attendee agenda."],
+                ["How is the page drawn?", "State-driven rendering: the data in <code>S</code> is the single source of truth, and <code>render()</code> rebuilds the screen from it after every action. Clicks are handled by one listener using event delegation and <code>data-act</code> attributes."],
+                ["How is the app protected from bad input?", "Forms are validated (empty fields, end before start, invalid email, duplicate email, non-positive capacity). <code>esc()</code> escapes HTML characters so typed text cannot inject scripts (an XSS attack)."],
+                ["What is the time complexity?", "Checking one session against all others is O(n). Checking every pair (Schedule health) is O(n²). Search is a linear filter, O(n). This is fine for a conference-sized dataset."],
+                ["How do ratings work?", "Each rating is stored as <code>{sid, aid, v}</code>. An attendee has one rating per session; rating again replaces the old one. The average is the sum divided by the count."],
+                ["What are the limitations and future work?", "No real login, no shared database and no multi-user sync. Future work: a Node.js or PHP backend with MySQL or MongoDB, authentication, QR check-in, email reminders and a printable agenda."]
+            ];
+            function helpView() {
+                var h = '<div class="card"><h2>Project summary</h2><p>Conference Management Platform: plan sessions, avoid room and speaker clashes, let attendees register and rate sessions, and publish announcements.</p><p class="meta"><b>Tech:</b> HTML5, CSS3 (grid, flexbox, variables, dark mode), vanilla JavaScript, localStorage. <b>Features:</b> timetable view, CRUD for sessions, speakers and rooms, clash detection, seat limits, search, ratings, dashboard, backup and reset.</p></div><div class="card"><h2>Viva questions and answers</h2>';
+                QA.forEach(function (x) {h += '<details><summary>' + x[0] + '</summary><p>' + x[1] + '</p></details>'});
+                return h + '</div>'
+            }
+            var tabs = [["schedule", "Schedule"], ["agenda", "My agenda"], ["sessions", "Sessions"], ["speakers", "Speakers"], ["rooms", "Rooms"], ["updates", "Updates"], ["dashboard", "Dashboard"], ["help", "How it works"]];
+            function nav() {
+                document.getElementById("nav").innerHTML = tabs.map(function (t) {return '<button data-act="view" data-v="' + t[0] + '" aria-current="' + (view === t[0]) + '">' + t[1] + '</button>'}).join("");
+            }
+
+            function dayPills() {
+                return '<div class="tabs">' + [1, 2].map(function (d) {return '<button class="pill" data-act="day" data-d="' + d + '" aria-pressed="' + (day === d) + '">Day ' + d + '</button>'}).join("") + '</div>';
+            }
+
+            function scheduleView() {
+                var H0 = 9, H1 = 18, PX = 56;
+                var cols = '60px repeat(' + S.rooms.length + ',minmax(150px,1fr))';
+                var h = '<div class="card">' + dayPills() + '<div class="wrap"><div class="grid" style="grid-template-columns:' + cols + '"><div class="hd"></div>';
+                S.rooms.forEach(function (r) {h += '<div class="hd">' + esc(r.name) + '<small>' + r.cap + ' seats</small></div>'});
+                h += '<div class="hrs">';
+                for (var i = H0; i < H1; i++)h += '<div>' + (i < 10 ? "0" : "") + i + ':00</div>';
+                h += '</div>';
+                var m = me();
+                S.rooms.forEach(function (r) {
+                    h += '<div class="col" style="height:' + (H1 - H0) * PX + 'px">';
+                    S.sessions.filter(function (s) {return s.day === day && s.roomId === r.id}).forEach(function (s) {
+                        var top = (mins(s.start) - H0 * 60) / 60 * PX, ht = (mins(s.end) - mins(s.start)) / 60 * PX - 2;
+                        var mine = m && m.agenda.indexOf(s.id) > -1;
+                        h += '<button class="blk' + (selId === s.id ? ' sel' : '') + (mine ? ' mine' : '') + '" data-act="sel" data-id="' + s.id + '" style="top:' + top + 'px;height:' + ht + 'px"><b>' + esc(s.title) + '</b><br>' + s.start + '–' + s.end + '</button>';
+                    });
+                    h += '</div>';
+                });
+                h += '</div></div></div>';
+                var s = by(S.sessions, selId);
+                if (s) {
+                    var left = limit(s) - taken(s), reg = m && m.agenda.indexOf(s.id) > -1;
+                    h += '<div class="card"><h2>' + esc(s.title) + '</h2><p class="meta">Day ' + s.day + ', ' + s.start + '–' + s.end + ' in ' + esc(rm(s.roomId).name) + '. Speaker: ' + esc(sp(s.speakerId).name) + ' (' + esc(sp(s.speakerId).org) + ')</p><p>' + (left > 0 ? '<span class="ok">' + left + ' of ' + limit(s) + ' seats left</span>' : '<b class="err">Session full</b>') + '</p>';
+                    h += reg ? '<button class="btn alt" data-act="leave" data-id="' + s.id + '">Remove from my agenda</button>' : '<button class="btn" data-act="join" data-id="' + s.id + '">Register for this session</button>';
+                    if (reg) {var av = avg(s); h += '<div class="row" style="margin-top:12px"><label style="flex-basis:130px">Your rating<select id="rt"><option value="5">5 - Excellent</option><option value="4">4 - Good</option><option value="3">3 - Average</option><option value="2">2 - Poor</option><option value="1">1 - Bad</option></select></label><button class="btn alt" data-act="rate" data-id="' + s.id + '">Submit rating</button></div>' + (av ? '<p class="meta">Average rating: ★ ' + av.v + ' from ' + av.n + ' rating(s)</p>' : '')}
+                    h += msg ? '<p class="' + (msgOk ? 'ok' : 'err') + '" role="status">' + esc(msg) + '</p>' : '';
+                    h += '</div>';
+                } else h += '<p class="meta">Select a session to see details and register.</p>';
+                return h;
+            }
+
+            function attendeeBar() {
+                var h = '<div class="card"><h2>Attendee</h2><div class="row"><label>Registered as<select id="meSel">' + S.attendees.map(function (a) {return '<option value="' + a.id + '"' + (a.id === S.me ? ' selected' : '') + '>' + esc(a.name) + '</option>'}).join("") + '</select></label>';
+                h += '<label>New name<input id="aName" placeholder="Full name"></label><label>Email<input id="aMail" type="email" placeholder="name@example.com"></label><button class="btn" data-act="addAtt">Register attendee</button></div>';
+                h += msg && view === "agenda" ? '<p class="' + (msgOk ? 'ok' : 'err') + '" role="status">' + esc(msg) + '</p>' : '';
+                return h + '</div>';
+            }
+
+            function agendaView() {
+                var m = me(), h = attendeeBar();
+                if (!m) return h;
+                var list = m.agenda.map(function (id) {return by(S.sessions, id)}).filter(Boolean).sort(function (a, b) {return a.day - b.day || mins(a.start) - mins(b.start)});
+                h += '<div class="card"><h2>Agenda for ' + esc(m.name) + '</h2>';
+                if (!list.length) h += '<p class="meta">Your agenda is empty. Open the Schedule and register for a session.</p>';
+                else h += '<div class="wrap"><table><tr><th>Day</th><th>Time</th><th>Session</th><th>Room</th><th></th></tr>' + list.map(function (s) {return '<tr><td>' + s.day + '</td><td>' + s.start + '–' + s.end + '</td><td>' + esc(s.title) + '<div class="meta">' + esc(sp(s.speakerId).name) + '</div></td><td>' + esc(rm(s.roomId).name) + '</td><td><button class="btn alt sm" data-act="leave" data-id="' + s.id + '">Remove</button></td></tr>'}).join("") + '</table></div>';
+                return h + '</div>';
+            }
+
+            function opts(list, sel, label) {return list.map(function (x) {return '<option value="' + x.id + '"' + (x.id === sel ? ' selected' : '') + '>' + esc(x[label]) + '</option>'}).join("")}
+            function sessionsView() {
+                var e = by(S.sessions, editId) || {title: "", speakerId: (S.speakers[0] || {}).id, roomId: (S.rooms[0] || {}).id, day: 1, start: "09:00", end: "10:00", capacity: 30};
+                var h = '<div class="card"><h2>' + (editId ? 'Edit session' : 'Add session') + '</h2><div class="row">';
+                h += '<label style="flex-basis:240px">Title<input id="fT" value="' + esc(e.title) + '"></label>';
+                h += '<label>Speaker<select id="fSp">' + opts(S.speakers, e.speakerId, "name") + '</select></label>';
+                h += '<label>Room<select id="fRm">' + opts(S.rooms, e.roomId, "name") + '</select></label>';
+                h += '<label style="flex-basis:90px">Day<select id="fD"><option value="1"' + (e.day == 1 ? ' selected' : '') + '>Day 1</option><option value="2"' + (e.day == 2 ? ' selected' : '') + '>Day 2</option></select></label>';
+                h += '<label style="flex-basis:110px">Start<input id="fS" type="time" value="' + e.start + '"></label><label style="flex-basis:110px">End<input id="fE" type="time" value="' + e.end + '"></label>';
+                h += '<label style="flex-basis:100px">Capacity<input id="fC" type="number" min="1" value="' + e.capacity + '"></label>';
+                h += '<button class="btn" data-act="saveSess">' + (editId ? 'Save changes' : 'Add session') + '</button>' + (editId ? '<button class="btn alt" data-act="cancelEdit">Cancel</button>' : '') + '</div>';
+                h += msg && view === "sessions" ? '<p class="' + (msgOk ? 'ok' : 'err') + '" role="alert">' + esc(msg) + '</p>' : '';
+                h += '</div><div class="card"><h2>All sessions</h2><div class="toolbar"><input id="q" type="search" placeholder="Search by title, speaker or room" value="' + esc(q) + '" aria-label="Search sessions"></div><div class="wrap"><table><tr><th>Day</th><th>Time</th><th>Title</th><th>Speaker</th><th>Room</th><th>Seats</th><th></th></tr>';
+                S.sessions.filter(match).sort(function (a, b) {return a.day - b.day || mins(a.start) - mins(b.start)}).forEach(function (s) {
+                    h += '<tr><td>' + s.day + '</td><td>' + s.start + '–' + s.end + '</td><td>' + esc(s.title) + (avg(s) ? ' <span class="meta">★ ' + avg(s).v + '</span>' : '') + '</td><td>' + esc(sp(s.speakerId).name) + '</td><td>' + esc(rm(s.roomId).name) + '</td><td>' + taken(s) + '/' + limit(s) + '<span class="bar' + (taken(s) >= limit(s) ? ' full' : '') + '"><i style="width:' + Math.min(100, Math.round(taken(s) / Math.max(1, limit(s)) * 100)) + '%"></i></span></td><td><button class="btn alt sm" data-act="edit" data-id="' + s.id + '">Edit</button> <button class="btn alt sm" data-act="delSess" data-id="' + s.id + '">Delete</button></td></tr>';
+                });
+                return h + '</table></div></div>';
+            }
+
+            function simpleView(kind) {
+                var isSp = kind === "speakers", list = isSp ? S.speakers : S.rooms;
+                var h = '<div class="card"><h2>Add ' + (isSp ? 'speaker' : 'room') + '</h2><div class="row"><label>Name<input id="nName"></label>' + (isSp ? '<label>Organisation<input id="nExtra"></label>' : '<label>Capacity<input id="nExtra" type="number" min="1" value="40"></label>') + '<button class="btn" data-act="addSimple" data-k="' + kind + '">Add</button></div>' + (msg && view === kind ? '<p class="err" role="alert">' + esc(msg) + '</p>' : '') + '</div>';
+                h += '<div class="card"><h2>' + (isSp ? 'Speakers' : 'Rooms') + '</h2><table><tr><th>Name</th><th>' + (isSp ? 'Organisation' : 'Capacity') + '</th><th>Sessions</th><th></th></tr>';
+                list.forEach(function (x) {
+                    var n = S.sessions.filter(function (s) {return (isSp ? s.speakerId : s.roomId) === x.id}).length;
+                    h += '<tr><td>' + esc(x.name) + '</td><td>' + esc(isSp ? x.org : x.cap) + '</td><td>' + n + '</td><td><button class="btn alt sm" data-act="delSimple" data-k="' + kind + '" data-id="' + x.id + '">Delete</button></td></tr>';
+                });
+                return h + '</table></div>';
+            }
+
+            function updatesView() {
+                var h = '<div class="card"><h2>Post an update</h2><div class="row"><label style="flex-basis:300px">Message<input id="uTxt" placeholder="e.g. Lunch moved to 13:00"></label><button class="btn" data-act="postUpd">Post update</button></div></div><div class="card"><h2>Updates</h2>';
+                if (!S.updates.length) h += '<p class="meta">No updates yet.</p>';
+                S.updates.forEach(function (u) {h += '<div class="upd"><time>' + fmt(u.at) + '</time><div>' + esc(u.text) + '</div></div>'});
+                return h + '</div>';
+            }
+
+            function render() {
+                nav(); stats();
+                var a = document.getElementById("app");
+                a.innerHTML = view === "schedule" ? scheduleView() : view === "agenda" ? agendaView() : view === "sessions" ? sessionsView() : view === "updates" ? updatesView() : view === "dashboard" ? dashView() : view === "help" ? helpView() : simpleView(view);
+            }
+            function say(t, ok) {msg = t; msgOk = !!ok}
+
+            document.addEventListener("click", function (ev) {
+                var b = ev.target.closest("[data-act]"); if (!b) return;
+                var act = b.dataset.act, id = b.dataset.id, m = me(), v = function (i) {return document.getElementById(i) && document.getElementById(i).value};
+                if (act === "view") {view = b.dataset.v; msg = ""; editId = null; armReset = false}
+                else if (act === "day") {day = +b.dataset.d; selId = null; msg = ""}
+                else if (act === "sel") {selId = id; msg = ""}
+                else if (act === "join") {
+                    var s = by(S.sessions, id);
+                    if (!m) say("Register an attendee first (My agenda tab).");
+                    else if (taken(s) >= limit(s)) say("This session is full.");
+                    else {
+                        var c = m.agenda.map(function (i) {return by(S.sessions, i)}).filter(function (o) {return o && overlap(s, o)})[0];
+                        if (c) say("Time clash with “" + c.title + "” already on your agenda.");
+                        else {m.agenda.push(id); say("Registered. Added to your agenda.", true); save()}
+                    }
+                }
+                else if (act === "leave") {m.agenda = m.agenda.filter(function (i) {return i !== id}); say("Removed from your agenda.", true); save()}
+                else if (act === "addAtt") {
+                    var n = (v("aName") || "").trim(), em = (v("aMail") || "").trim();
+                    if (!n || em.indexOf("@") < 1) say("Enter a name and a valid email address.");
+                    else if (S.attendees.some(function (x) {return x.email.toLowerCase() === em.toLowerCase()})) say("That email is already registered.");
+                    else {var na = {id: uid("a"), name: n, email: em, agenda: []}; S.attendees.push(na); S.me = na.id; say("Attendee registered.", true); save()}
+                }
+                else if (act === "saveSess") {
+                    var d = {title: (v("fT") || "").trim(), speakerId: v("fSp"), roomId: v("fRm"), day: +v("fD"), start: v("fS"), end: v("fE"), capacity: +v("fC")};
+                    if (!d.title || !d.start || !d.end || !d.speakerId || !d.roomId || !(d.capacity > 0)) say("Fill in every field. Add a speaker and a room first if the lists are empty.");
+                    else if (mins(d.end) <= mins(d.start)) say("End time must be after start time.");
+                    else {
+                        var cl = clashes(d, editId);
+                        if (cl.length) say(cl.join(" "));
+                        else if (editId) {
+                            var o = by(S.sessions, editId), moved = o.start !== d.start || o.end !== d.end || o.roomId !== d.roomId || o.day !== d.day;
+                            Object.assign(o, d);
+                            if (moved) addUpdate("Schedule change: “" + o.title + "” is now Day " + o.day + ", " + o.start + "–" + o.end + " in " + rm(o.roomId).name + ".");
+                            editId = null; say("Session updated.", true); save()
+                        }
+                        else {d.id = uid("s"); S.sessions.push(d); addUpdate("New session: “" + d.title + "”, Day " + d.day + " at " + d.start + "."); say("Session added.", true); save()}
+                    }
+                }
+                else if (act === "edit") {editId = id; msg = ""}
+                else if (act === "cancelEdit") {editId = null; msg = ""}
+                else if (act === "delSess") {var ds = by(S.sessions, id); S.sessions = S.sessions.filter(function (x) {return x.id !== id}); S.attendees.forEach(function (a) {a.agenda = a.agenda.filter(function (i) {return i !== id})}); if (ds) addUpdate("Cancelled: “" + ds.title + "”."); if (selId === id) selId = null; save()}
+                else if (act === "addSimple") {
+                    var k = b.dataset.k, nm = (v("nName") || "").trim(), ex = (v("nExtra") || "").trim();
+                    if (!nm || !ex) say("Enter both fields.");
+                    else if (k === "speakers") {S.speakers.push({id: uid("sp"), name: nm, org: ex}); say("", true); save()}
+                    else if (!(+ex > 0)) say("Capacity must be a positive number.");
+                    else {S.rooms.push({id: uid("r"), name: nm, cap: +ex}); say("", true); save()}
+                }
+                else if (act === "delSimple") {
+                    var kk = b.dataset.k, key = kk === "speakers" ? "speakerId" : "roomId";
+                    if (S.sessions.some(function (s) {return s[key] === id})) say("Can’t delete: it is used by a session. Delete or reassign those sessions first.");
+                    else {S[kk] = S[kk].filter(function (x) {return x.id !== id}); say("", true); save()}
+                }
+                else if (act === "rate") {S.ratings = S.ratings.filter(function (x) {return !(x.sid === id && x.aid === S.me)}); S.ratings.push({sid: id, aid: S.me, v: +v("rt")}); say("Thanks, your rating is saved.", true); save()}
+                else if (act === "reset") {if (!armReset) {armReset = true; say("")} else {S = JSON.parse(JSON.stringify(seed)); S.ratings = []; armReset = false; say("Demo data restored.", true); save()} }
+                else if (act === "postUpd") {var t = (v("uTxt") || "").trim(); if (t) {addUpdate(t); save()} }
+                render();
+            });
+            document.addEventListener("input", function (ev) {
+                if (ev.target.id !== "q") return;
+                q = ev.target.value; var pos = ev.target.selectionStart; render();
+                var n = document.getElementById("q"); if (n) {n.focus(); try {n.setSelectionRange(pos, pos)} catch (e) { } }
+            });
+            (function () {
+                var root = document.documentElement, btn = document.getElementById("theme");
+                try {var t = localStorage.getItem("confplatform.theme"); if (t) root.setAttribute("data-theme", t)} catch (e) { }
+                btn.addEventListener("click", function () {
+                    var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+                    var next = dark ? "light" : "dark"; root.setAttribute("data-theme", next);
+                    try {localStorage.setItem("confplatform.theme", next)} catch (e) { }
+                });
+            })();
+            document.addEventListener("change", function (ev) {
+                if (ev.target.id === "meSel") {S.me = ev.target.value; msg = ""; save(); render()}
+            });
+            render();
+        })();
+    </script>
+</body>
+
+</html>
